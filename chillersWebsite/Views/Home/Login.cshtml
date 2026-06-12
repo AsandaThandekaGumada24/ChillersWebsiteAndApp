@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Owner Login";
+    Layout = null; // This forces the layout engine to completely stay away
+}
+<html>
+    <body>
+        
+    <h2>HTML Forms</h2>
+
+
+    @if (TempData.ContainsKey("ErrorMessage"))
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <form action="Verify" method="post" >
+        <div>
+            <label for="email" class="control-lable">Please enter you email:</label><br>
+            <input type="text" name="Email" autocomplete="off"><br>
+            <span class="text-danger"></span>
+        </div>
+        
+        <div>
+            <label for="password">Please enter your password:</label><br>
+            <input type="password" name="Password" autocomplete="off"><br />
+            <span class="text-danger"></span>
+        </div>
+        <br>
+        <input type="submit" value="Login">
+    </form>
+
+    </body>
+</html>
