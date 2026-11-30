@@ -1,4 +1,5 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Home Page";
 }
 
@@ -33,16 +34,16 @@
             <a>Total Amount Made This Month</a>
         </div>
         <div>
-            <button>Manage Investors</button>
+            <a asp-controller="Home" asp-action="ManageInvestor" class="btn btn-primary">Manage Investors</a>
         </div>
         <div>
-            <button>View Total Made In This Month</button>
+        <a asp-controller="Home" asp-action="Rentdue" class="btn btn-primary">View Total Made In This Month</a>
         </div>
     <div>
-        <button>Manage Staff</button>
+        <a asp-controller="Home" asp-action="ManageStaff" class="btn btn-primary">Manage Staff</a>
     </div>
     <div>
-        <button>Manage Chillers App</button>
+        <a asp-controller="Home" asp-action="ManageApp" class="btn btn-primary">Manage Chillers App</a>
     </div>
 
     </body>

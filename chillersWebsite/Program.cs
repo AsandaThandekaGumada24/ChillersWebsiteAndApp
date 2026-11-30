@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.AspNetCore.Authorization;
+using chillersWebsite.Models;
 
 
 
@@ -19,6 +20,7 @@ public partial class Program
 
         // Add services to the container.
         builder.Services.AddControllersWithViews();
+        builder.Services.AddScoped<IPasswordHasher<Owner>, PasswordHasher<Owner>>();
 
         builder.Services.AddAuthentication(options =>
         {
