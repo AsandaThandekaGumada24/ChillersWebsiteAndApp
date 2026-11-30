@@ -20,23 +20,44 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        @if (ViewData["HideNavLinks"]?.ToString() != "true")
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
+
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                             </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                            <li class="nav-item me-2">
+                                <a class="nav-link text-dark fw-semibold" asp-controller="Home" asp-action="Profile">
+                                    Account Profile (@User.Identity.Name)
+                                </a>
+                            </li>
+                            <li class="nav-item d-flex align-items-center me-3">
+                                <span class="navbar-text me-2">
+                                    Logged in as: <strong>@User.Identity.Name</strong>
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form asp-controller="Home" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger nav-link px-3 py-1 text-bg-dark">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+
+
+                        }else
+                            {
+                                <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Login">Login</a>
+                                </li>
+                            }
+
                     </ul>
-                    <p class="nav navbar-text">Hello, @User.Identity?.Name!</p>
+                   
                 </div>
             </div>
         </nav>

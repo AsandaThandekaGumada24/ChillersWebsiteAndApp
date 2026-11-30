@@ -1,0 +1,83 @@
+﻿@model chillersWebsite.Models.Owner
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fw-bold">User Account Profile</h4>
+                </div>
+                <div class="card-body p-4">
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (TempData["WarningMessage"] != null)
+                    {
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                            @TempData["WarningMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-controller="Home" asp-action="Profile" method="post">
+                        <input type="hidden" asp-for="OwnerNum" />
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-semibold">Position / Role</label>
+                            <input type="text" class="form-control bg-light" value="@Model.Postion" readonly />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-semibold">Email Address</label>
+                            <input asp-for="Email" class="form-control bg-light" readonly />
+                            <small class="text-muted">Email addresses cannot be changed directly.</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label asp-for="Firstname" class="form-label fw-semibold">First Name</label>
+                                <input asp-for="Firstname" class="form-control" required />
+                                <span asp-validation-for="Firstname" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label asp-for="Lastname" class="form-label fw-semibold">Last Name</label>
+                                <input asp-for="Lastname" class="form-control" required />
+                                <span asp-validation-for="Lastname" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Password" class="form-label fw-semibold">New Password</label>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="Leave blank to keep current password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary fw-bold">Save Changes</button>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Back to Dashboard</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

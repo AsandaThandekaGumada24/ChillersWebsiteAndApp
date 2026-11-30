@@ -1,4 +1,5 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Home Page";
 }
 
@@ -9,7 +10,7 @@
     <head>
     <div class="text-center">
         <h1 class="display-4">Welcome</h1>
-        <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+       
     </div>
     </head>
     <body>
@@ -33,17 +34,28 @@
             <a>Total Amount Made This Month</a>
         </div>
         <div>
-            <button>Manage Investors</button>
+            <a asp-controller="Home" asp-action="ManageInvestor" class="btn btn-primary">Manage Investors</a>
         </div>
         <div>
-            <button>View Total Made In This Month</button>
+<<<<<<< HEAD
+<<<<<<< HEAD
+            <a asp-controller="Home" asp-action="ManageStaff" class="btn btn-primary">Manage Staff</a>
+        </div>
+        <div>
+            <a asp-controller="Home" asp-action="ManageApp" class="btn btn-primary">Manage Chillers App</a>
+        </div>
+=======
+=======
+>>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
+        <a asp-controller="Home" asp-action="Rentdue" class="btn btn-primary">View Total Made In This Month</a>
         </div>
     <div>
-        <button>Manage Staff</button>
+        <a asp-controller="Home" asp-action="ManageStaff" class="btn btn-primary">Manage Staff</a>
     </div>
     <div>
-        <button>Manage Chillers App</button>
+        <a asp-controller="Home" asp-action="ManageApp" class="btn btn-primary">Manage Chillers App</a>
     </div>
+>>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
 
     </body>
 

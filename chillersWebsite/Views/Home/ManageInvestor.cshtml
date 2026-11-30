@@ -1,5 +1,111 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<chillersWebsite.Models.InvestorRentalViewModel>
+
 @{
+    ViewData["Title"] = "Manage Investors";
 }
+
+<div class="container py-4">
+    <h2>Investor Management</h2>
+    <p class="text-muted">Overview of platform investors, rented stores, and rent reminders.</p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <table class="table table-bordered table-striped align-middle mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Email</th>
+                <th>Stores Rented</th>
+                <th class="text-center">Notifications</th> 
+                <th><a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back</a></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" class="text-center">No investor records found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Firstname</td>
+                        <td>@item.Lastname</td>
+                        <td>@item.Email</td>
+                        <td>
+                            @if (item.StoreCount == 0)
+                            {
+                                <span class="badge bg-warning text-dark px-3 py-2">
+                                    Hasn't rented any stores
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success px-3 py-2">
+                                    @item.StoreCount Store(s) Rented
+                                </span>
+                            }
+                        </td>
+                        <td class="text-center">
+<<<<<<< HEAD
+<<<<<<< HEAD
+                            @if (item.StoreCount == 0)
+                            {
+                                <span class="text-muted small">N/A</span>
+                            }
+                            else if (item.IsRentPaid)
+                            {
+                                <span class="badge bg-success px-3 py-2">
+                                    Paid (@item.LastPaymentDate?.ToString("dd MMM yyyy"))
+                                </span>
+                            }
+                            else
+                            {
+                                <form asp-controller="Home" asp-action="SendRentReminder" method="post" class="d-inline">
+                                    <input type="hidden" name="investorId" value="@item.InvestorNum" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold">
+                                        Send Rent Reminder
+                                    </button>
+                                </form>
+                                <a asp-controller="Home" asp-action="MockPayment" asp-route-investorId="@item.InvestorNum"
+                                   class="btn btn-sm btn-outline-primary ms-1">
+                                    Test Pay
+                                </a>
+                            }
+                        </td>
+                        <td class="text-center">
+=======
+>>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
+=======
+>>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
+                            @* Only display button if investor has rented stores *@
+                            @if (item.StoreCount > 0)
+                            {
+                                <form asp-controller="Home" asp-action="SendRentReminder" method="post" class="d-inline">
+                                    <input type="hidden" name="investorId" value="@item.InvestorNum" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold">
+                                        Send Rent Reminder
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">N/A</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

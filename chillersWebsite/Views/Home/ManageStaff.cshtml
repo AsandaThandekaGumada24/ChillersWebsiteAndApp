@@ -3,3 +3,65 @@
 *@
 @{
 }
+
+<!DOCTYPE html>
+    <html>
+    <head>
+        <title>Manage Staff</title>
+    </head>
+    <body>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <table class="table">
+        <thead>
+            <tr>
+                <th>EmployeeID</th>
+                <th>Name</th>
+                <th>Surname</th>
+                <th>Email</th>
+                <th>Position</th>
+                <th><a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back</a></th>
+                <th><a asp-controller="Owner" asp-action="Edit" class="btn btn-primary">Add New Staff</a></th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+            @{
+                if (Model != null)
+                {
+                    foreach (var Data in Model)
+                    {
+                        <tr>
+                            <td>@Data.OwnerNum</td>
+                            <td>@Data.Firstname</td>
+                            <td>@Data.Lastname</td>
+                            <td>@Data.Email</td>
+                            <td>@Data.Postion</td>
+
+                                  
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td>There is no data available!</td>
+                    </tr>
+                }
+
+               
+            }
+
+               
+        </tbody>
+
+    </table>
+    </body>
+    </html>

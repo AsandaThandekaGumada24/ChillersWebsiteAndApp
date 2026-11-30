@@ -18,5 +18,36 @@ namespace chillersWebsite.DAL
         public DbSet<Product> tblProducts { get; set; }
         public DbSet<Order> tblOrders { get; set; }
         public DbSet<Item> tbltems { get; set; }
+
+        public DbSet<VwSuperAdminMasterSales> SuperAdminMasterSales { get; set; }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Item>()
+        .Property(i => i.PriceAtPurchase)
+        .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Order>()
+                .Property(o => o.TotalAmount)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Product>()
+                .Property(p => p.Price)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<VwSuperAdminMasterSales>()
+                .Property(v => v.TotalAmount)
+                .HasPrecision(18, 2);
+
+            // 2. Tell EF Core this is a keyless Database View
+            modelBuilder.Entity<VwSuperAdminMasterSales>(entity =>
+            {
+                entity.HasNoKey(); // Views usually don't have a Primary Key
+                entity.ToView("vw_SuperAdminMasterSales"); // Matches exact SQL View name
+            });
+
+
+        }
     }
 }

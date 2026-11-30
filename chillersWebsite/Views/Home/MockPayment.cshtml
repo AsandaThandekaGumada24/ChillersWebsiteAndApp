@@ -1,0 +1,78 @@
+﻿@model chillersWebsite.Models.InvestorRentalViewModel
+
+@{
+    ViewData["Title"] = "Simulated Payment Gateway";
+    decimal ratePerStore = 5000m;
+    decimal totalDue = Model.StoreCount * ratePerStore;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                    <span class="fw-bold">Chillers Pay (Test Sandbox)</span>
+                    <span class="badge bg-warning text-dark">SANDBOX MODE</span>
+                </div>
+                <div class="card-body p-4">
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <div class="bg-light p-3 rounded border mb-4">
+                        <div class="small text-muted">Paying Rent For</div>
+                        <div class="fw-bold fs-5">@Model.Firstname @Model.Lastname</div>
+                        <div class="small text-muted">@Model.Email</div>
+                        <hr class="my-2" />
+                        <div class="d-flex justify-content-between">
+                            <span>Rented Stores (@Model.StoreCount x R5,000):</span>
+                            <strong class="text-primary">R @totalDue.ToString("N2")</strong>
+                        </div>
+                    </div>
+
+                    <form asp-controller="Home" asp-action="ProcessMockPayment" method="post">
+                        <input type="hidden" name="investorId" value="@Model.InvestorNum" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Cardholder Name</label>
+                            <input type="text" name="cardHolderName" class="form-control" value="@Model.Firstname @Model.Lastname" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Test Card Number</label>
+                            <input type="text" class="form-control bg-light" value="4111 •••• •••• 1111" readonly />
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Expiry</label>
+                                <input type="text" class="form-control bg-light" value="12/28" readonly />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">CVV</label>
+                                <input type="text" class="form-control bg-light" value="123" readonly />
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="simulatedOutcome" value="Success" class="btn btn-success btn-lg fw-bold">
+                                Simulate Successful Payment
+                            </button>
+                            <button type="submit" name="simulatedOutcome" value="Failed" class="btn btn-outline-danger">
+                                Simulate Declined Payment
+                            </button>
+                            <a asp-controller="Home" asp-action="ManageInvestor" class="btn btn-link text-muted mt-1">
+                                Cancel &amp; Return
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
