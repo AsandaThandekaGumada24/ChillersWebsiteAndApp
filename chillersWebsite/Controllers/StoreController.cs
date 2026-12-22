@@ -17,10 +17,30 @@ namespace chillersWebsite.Controllers
             _context = context;
         }
 
+        private int? GetCurrentInvestorId()
+        {
+            var claim = User.FindFirst("InvestNum")?.Value;
+            return int.TryParse(claim, out int id) ? id : null;
+        }
+
         // GET: /Store/Index
         public async Task<IActionResult> Index()
         {
-            var stores = await _context.tblStore
+            var query = _context.tblStore.AsQueryable();
+
+            if (User.IsInRole("Investor"))
+            {
+                var investorId = GetCurrentInvestorId();
+                if (investorId == null)
+                {
+                    return Forbid();
+                }
+
+                // Filter to ONLY this investor's stores
+                query = query.Where(s => s.InvestNum == investorId.Value);
+            }
+
+            var stores = await query
                 .Select(s => new
                 {
                     Store = s,
@@ -39,11 +59,22 @@ namespace chillersWebsite.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int? id)
         {
-            await LoadInvestorsDropdown();
+            var isInvestor = User.IsInRole("Investor");
+            var currentInvestorId = GetCurrentInvestorId();
+
+            if (!isInvestor)
+            {
+                await LoadInvestorsDropdown();
+            }
 
             if (id == null || id == 0)
             {
-                return View(new Store());
+                var newStore = new Store();
+                if (isInvestor && currentInvestorId.HasValue)
+                {
+                    newStore.InvestNum = currentInvestorId.Value;
+                }
+                return View(newStore);
             }
 
             var store = await _context.tblStore.FindAsync(id);
@@ -52,14 +83,32 @@ namespace chillersWebsite.Controllers
                 return NotFound();
             }
 
+            // Prevent an investor from editing another investor's store
+            if (isInvestor && store.InvestNum != currentInvestorId)
+            {
+                return Forbid();
+            }
+
             return View(store);
         }
-
         // POST: /Store/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Store store)
         {
+            var isInvestor = User.IsInRole("Investor");
+            var currentInvestorId = GetCurrentInvestorId();
+
+            // Force investor ownership so it cannot be tampered with via form fields
+            if (isInvestor)
+            {
+                if (!currentInvestorId.HasValue)
+                {
+                    return Forbid();
+                }
+                store.InvestNum = currentInvestorId.Value;
+            }
+
             if (ModelState.IsValid)
             {
                 if (store.StoreNum == 0)
@@ -69,6 +118,19 @@ namespace chillersWebsite.Controllers
                 }
                 else
                 {
+                    var existing = await _context.tblStore.AsNoTracking()
+                        .FirstOrDefaultAsync(s => s.StoreNum == store.StoreNum);
+
+                    if (existing == null)
+                    {
+                        return NotFound();
+                    }
+
+                    if (isInvestor && existing.InvestNum != currentInvestorId)
+                    {
+                        return Forbid();
+                    }
+
                     _context.tblStore.Update(store);
                     TempData["SuccessMessage"] = "Store updated successfully!";
                 }
@@ -77,7 +139,11 @@ namespace chillersWebsite.Controllers
                 return RedirectToAction("Index");
             }
 
-            await LoadInvestorsDropdown();
+            if (!isInvestor)
+            {
+                await LoadInvestorsDropdown();
+            }
+
             return View(store);
         }
 
@@ -89,6 +155,11 @@ namespace chillersWebsite.Controllers
             var store = await _context.tblStore.FindAsync(id);
             if (store != null)
             {
+                if (User.IsInRole("Investor") && store.InvestNum != GetCurrentInvestorId())
+                {
+                    return Forbid();
+                }
+
                 _context.tblStore.Remove(store);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Store removed successfully.";

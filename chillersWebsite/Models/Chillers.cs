@@ -47,12 +47,10 @@ namespace chillersWebsite.Models
         public string Lastname { get; set; }
         public string Email { get; set; }
         public int StoreCount { get; set; }
-<<<<<<< HEAD
         public bool IsRentPaid { get; set; }
         public DateTime? LastPaymentDate { get; set; }
         public string? PaymentReference { get; set; }
-=======
->>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
+
     }
     public class Store
     {
@@ -60,6 +58,8 @@ namespace chillersWebsite.Models
         public int StoreNum { get; set; }
         public int InvestNum { get; set; }
         public string StoreName { get; set; }
+        public string Discription { get; set; }
+
     }
 
     public class Product

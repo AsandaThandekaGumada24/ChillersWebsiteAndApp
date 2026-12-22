@@ -16,7 +16,6 @@ namespace chillersWebsite.Controllers
     public class HomeController : Controller
     {
         private readonly ChillerDbContext _context;
-<<<<<<< HEAD
         private readonly IConfiguration _configuration;
         private readonly IPasswordHasher<Owner> _passwordHasher;
 
@@ -26,16 +25,10 @@ namespace chillersWebsite.Controllers
             _context = context;
             _passwordHasher = passwordHasher;
             _configuration = configuration;
-=======
-        private readonly IPasswordHasher<Owner> _passwordHasher;
 
-
-        public HomeController(ChillerDbContext context, IPasswordHasher<Owner> passwordHasher)
-        {
-            _context = context;
-            _passwordHasher = passwordHasher;
->>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
         }
+
+   
 
         [HttpGet]
         public IActionResult Profile()
@@ -87,42 +80,8 @@ namespace chillersWebsite.Controllers
 
             return View(currentUser);
         }
-        // Super Admin Management Page
-        [HttpGet]
-        [AllowAnonymous]
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Profile(Owner updatedUser)
-        {
-            var userEmail = User.Identity?.Name;
-            var currentUser = _context.tblOwner.FirstOrDefault(u => u.Email == userEmail);
-
-            if (currentUser == null)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                currentUser.Firstname = updatedUser.Firstname;
-                currentUser.Lastname = updatedUser.Lastname;
-
-                // If user entered a new password, update it and clear the IsFirstLogin flag
-                if (!string.IsNullOrWhiteSpace(updatedUser.Password))
-                {
-                    currentUser.Password = updatedUser.Password;
-                    currentUser.IsFirstLogin = false;
-                }
-
-                _context.SaveChanges();
-                TempData["SuccessMessage"] = "Your profile details were updated successfully.";
-
-                return RedirectToAction("Profile");
-            }
-
-            return View(currentUser);
-        }
+       
+        
         // Super Admin Management Page
         [HttpGet]
         [AllowAnonymous]
@@ -180,6 +139,7 @@ namespace chillersWebsite.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Verify(Owner user)
         {
+            // 1. Check Staff / Admin (tblOwner)
             var adminUser = _context.tblOwner.FirstOrDefault(u => u.Email == user.Email);
 
             if (adminUser != null)
@@ -188,7 +148,6 @@ namespace chillersWebsite.Controllers
 
                 try
                 {
-                    // 1. Check if the stored password matches the hashed format
                     var passwordResult = _passwordHasher.VerifyHashedPassword(adminUser, adminUser.Password, user.Password);
                     if (passwordResult == PasswordVerificationResult.Success || passwordResult == PasswordVerificationResult.SuccessRehashNeeded)
                     {
@@ -197,25 +156,18 @@ namespace chillersWebsite.Controllers
                 }
                 catch
                 {
-                    // Catch hash format exception if old password is plain text
                     isPasswordValid = false;
                 }
 
-                // 2. Legacy Fallback: Direct string match for plain-text accounts
                 if (!isPasswordValid && adminUser.Password == user.Password)
                 {
                     isPasswordValid = true;
-
-                    // Automatically upgrade plain-text password to a hash in SQL Server
                     adminUser.Password = _passwordHasher.HashPassword(adminUser, user.Password);
                     _context.SaveChanges();
                 }
 
-                // 3. Proceed with authentication if valid
                 if (isPasswordValid)
                 {
-                    TempData["UserName"] = adminUser.Email;
-
                     var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, adminUser.Email),
@@ -223,11 +175,7 @@ namespace chillersWebsite.Controllers
             };
 
                     var claimsIdentity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
-
-                    await HttpContext.SignInAsync(
-                        IdentityConstants.ApplicationScheme,
-                        new ClaimsPrincipal(claimsIdentity)
-                    );
+                    await HttpContext.SignInAsync(IdentityConstants.ApplicationScheme, new ClaimsPrincipal(claimsIdentity));
 
                     if (adminUser.IsFirstLogin)
                     {
@@ -239,10 +187,28 @@ namespace chillersWebsite.Controllers
                 }
             }
 
+            // 2. Check Investor (tblInvestors)
+            var investor = _context.tblInvestors.FirstOrDefault(i => i.Email == user.Email);
+
+            if (investor != null && investor.Password == user.Password)
+            {
+                var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.Name, investor.Email),
+            new Claim(ClaimTypes.Role, "Investor"),
+            new Claim("InvestNum", investor.InvestNum.ToString())
+        };
+
+                var claimsIdentity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
+                await HttpContext.SignInAsync(IdentityConstants.ApplicationScheme, new ClaimsPrincipal(claimsIdentity));
+
+                return RedirectToAction("Index", "Home");
+            }
+
             TempData["ErrorMessage"] = "Invalid email or password";
             return RedirectToAction("Login");
         }
-<<<<<<< HEAD
+
         [HttpGet]
         [AllowAnonymous] // Allows testing without requiring a staff login
         public async Task<IActionResult> MockPayment(int investorId)
@@ -296,8 +262,7 @@ namespace chillersWebsite.Controllers
             return RedirectToAction("MockPayment", new { investorId });
         }
 
-=======
->>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
+
         public IActionResult Privacy()
         {
             return View(new Owner());
@@ -323,10 +288,5 @@ namespace chillersWebsite.Controllers
 
             return RedirectToAction("Login", "Home");
         }
-<<<<<<< HEAD
-
-
-=======
->>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
     }
 }

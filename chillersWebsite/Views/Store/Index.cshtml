@@ -1,0 +1,75 @@
+﻿@model IEnumerable<chillersWebsite.Models.Store>
+
+@{
+    ViewData["Title"] = "Manage Stores";
+    var investorNames = ViewBag.InvestorNames as Dictionary<int, string> ?? new Dictionary<int, string>();
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Store Management</h2>
+            <p class="text-muted mb-0">View, add, edit, and assign stores to investors.</p>
+        </div>
+        <a asp-controller="Store" asp-action="Edit" class="btn btn-primary fw-semibold">
+            + Add New Store
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Store #</th>
+                <th>Store Name</th>
+                <th>Description</th>
+                <th>Investor</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No stores found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var store in Model)
+                {
+                    var investorName = investorNames.ContainsKey(store.StoreNum)
+                        ? investorNames[store.StoreNum]
+                        : "Unassigned";
+
+                    <tr>
+                        <td>@store.StoreNum</td>
+                        <td class="fw-semibold">@store.StoreName</td>
+                        <td>@store.Discription</td>
+                        <td>@investorName</td>
+                        <td class="text-center">
+                            <a asp-controller="Store" asp-action="Edit" asp-route-id="@store.StoreNum"
+                               class="btn btn-sm btn-outline-primary me-1">
+                                Edit
+                            </a>
+                            <form asp-controller="Store" asp-action="Delete" asp-route-id="@store.StoreNum"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this store?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
