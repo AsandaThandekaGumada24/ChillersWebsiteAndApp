@@ -57,9 +57,7 @@
                             }
                         </td>
                         <td class="text-center">
-<<<<<<< HEAD
-<<<<<<< HEAD
-                            @if (item.StoreCount == 0)
+               @if (item.StoreCount == 0)
                             {
                                 <span class="text-muted small">N/A</span>
                             }
@@ -84,11 +82,8 @@
                             }
                         </td>
                         <td class="text-center">
-=======
->>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
-=======
->>>>>>> 2fe88181585ef6cc33a731e087893af72b6b92a1
-                            @* Only display button if investor has rented stores *@
+
+                            @*Only display button if investor has rented stores *@
                             @if (item.StoreCount > 0)
                             {
                                 <form asp-controller="Home" asp-action="SendRentReminder" method="post" class="d-inline">

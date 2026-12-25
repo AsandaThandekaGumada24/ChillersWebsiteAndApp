@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace chillersWebsite.Controllers
 {
-    [Authorize]
+    [Authorize (Roles = "Super Admin,Admin,Investor")]
     public class StoreController : Controller
     {
         private readonly ChillerDbContext _context;

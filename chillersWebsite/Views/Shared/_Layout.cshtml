@@ -11,6 +11,12 @@
 </head>
 <body>
     <header>
+        @{
+            var displayName = User.Identity?.Name ?? "User";
+            var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+            var isFirstLogin = User.FindFirst("IsFirstLogin")?.Value == "True";
+        }
+
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">chillersWebsite</a>
@@ -19,45 +25,62 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
-                        {
-
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <!-- Left-side navigation links -->
+                        <ul class="navbar-nav flex-grow-1">
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Home" asp-action="ManageStaff">Manage Staff</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Store" asp-action="Index">Manage Stores</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Product" asp-action="Index">Products</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                             </li>
-                            <li class="nav-item me-2">
+                            
+                        </ul>
+
+                        <!-- Right-side: Single user info display, conditional Update Password, and Logout -->
+                        <ul class="navbar-nav align-items-center">
+                            @if (isFirstLogin)
+                            {
+                                <li class="nav-item me-2">
+                                    <a class="btn btn-warning btn-sm" asp-controller="Home" asp-action="Profile">
+                                        Update Password
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item me-3">
                                 <a class="nav-link text-dark fw-semibold" asp-controller="Home" asp-action="Profile">
-                                    Account Profile (@User.Identity.Name)
+                                    @displayName @(!string.IsNullOrEmpty(userRole) ? $"({userRole})" : "")
                                 </a>
-                            </li>
-                            <li class="nav-item d-flex align-items-center me-3">
-                                <span class="navbar-text me-2">
-                                    Logged in as: <strong>@User.Identity.Name</strong>
-                                </span>
                             </li>
 
                             <li class="nav-item">
                                 <form asp-controller="Home" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-danger nav-link px-3 py-1 text-bg-dark">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3 py-1">
                                         Logout
                                     </button>
                                 </form>
                             </li>
-
-
-                        }else
-                            {
-                                <li class="nav-item">
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Home" asp-action="Login">Login</a>
-                                </li>
-                            }
-
-                    </ul>
-                   
+                            </li>
+                        </ul>
+                    }
                 </div>
             </div>
         </nav>

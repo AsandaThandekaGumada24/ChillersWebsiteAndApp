@@ -50,7 +50,7 @@ namespace chillersWebsite.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Profile(Owner updatedUser)
+        public async Task<IActionResult> Profile(Owner updatedUser)
         {
             var userEmail = User.Identity?.Name;
             var currentUser = _context.tblOwner.FirstOrDefault(u => u.Email == userEmail);
@@ -65,31 +65,59 @@ namespace chillersWebsite.Controllers
                 currentUser.Firstname = updatedUser.Firstname;
                 currentUser.Lastname = updatedUser.Lastname;
 
-                // If user entered a new password, update it and clear the IsFirstLogin flag
                 if (!string.IsNullOrWhiteSpace(updatedUser.Password))
                 {
-                    currentUser.Password = updatedUser.Password;
+                    currentUser.Password = _passwordHasher.HashPassword(currentUser, updatedUser.Password);
                     currentUser.IsFirstLogin = false;
                 }
 
-                _context.SaveChanges();
-                TempData["SuccessMessage"] = "Your profile details were updated successfully.";
+                await _context.SaveChangesAsync();
 
+                // Refresh the cookie so the navbar immediately drops the "Update Password" button
+                var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.Name, currentUser.Email),
+            new Claim(ClaimTypes.Role, currentUser.Postion ?? "Staff"),
+            new Claim("IsFirstLogin", currentUser.IsFirstLogin.ToString())
+        };
+
+                var claimsIdentity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
+                await HttpContext.SignInAsync(IdentityConstants.ApplicationScheme, new ClaimsPrincipal(claimsIdentity));
+
+                TempData["SuccessMessage"] = "Your profile details were updated successfully.";
                 return RedirectToAction("Profile");
             }
 
             return View(currentUser);
         }
-       
-        
+
+
         // Super Admin Management Page
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Index()
         {
-            return View();
+            if (User.IsInRole("Super Admin"))
+            {
+                ViewBag.TotalInvestors = _context.tblInvestors.Count();
+                ViewBag.TotalStores = _context.tblStore.Count();
+                ViewBag.TotalUsers = _context.tblChillers.Count();
 
+                // Placeholder until you add an IsActive column to tblChillers
+                ViewBag.ActiveUsers = ViewBag.TotalUsers;
+
+                ViewBag.TotalStreams = 0; // Placeholder until YouTube/app integration
+
+                // Sums all orders for now (no OrderDate filter)
+                decimal totalOrdersAmount = _context.tblOrders
+                    .Sum(o => (decimal?)o.TotalAmount) ?? 0m;
+
+                ViewBag.MonthlyTotal = totalOrdersAmount.ToString("N2");
+            }
+
+            return View();
         }
+
 
         public IActionResult ManageStaff()
         {
@@ -171,7 +199,8 @@ namespace chillersWebsite.Controllers
                     var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, adminUser.Email),
-                new Claim(ClaimTypes.Role, adminUser.Postion ?? "Staff")
+                new Claim(ClaimTypes.Role, adminUser.Postion ?? "Staff"),
+                new Claim("IsFirstLogin", adminUser.IsFirstLogin.ToString())
             };
 
                     var claimsIdentity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
@@ -275,7 +304,7 @@ namespace chillersWebsite.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
-
+        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()

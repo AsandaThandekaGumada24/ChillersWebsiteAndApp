@@ -58,6 +58,8 @@ namespace chillersWebsite.Models
         public int StoreNum { get; set; }
         public int InvestNum { get; set; }
         public string StoreName { get; set; }
+
+        [Column("Description")]
         public string Discription { get; set; }
 
     }
@@ -79,20 +81,26 @@ namespace chillersWebsite.Models
 
     public class Order
     {
-        [System.ComponentModel.DataAnnotations.Key]
+        [Key]
         public int OrderNum { get; set; }
         public int ChillerNum { get; set; }
+
+        [Column("TotalAmount")] // Replace with the exact column name in SSMS tblOrders
         public decimal TotalAmount { get; set; }
+
         public string Status { get; set; }
     }
 
+    [Table("tbltems")]
     public class Item
     {
-        [System.ComponentModel.DataAnnotations.Key]
+        [Key]
         public int ItenNum { get; set; }
         public int OrderNum { get; set; }
         public int ProductNum { get; set; }
         public int Quantity { get; set; }
+
+        [Column("price_at_purchase")]
         public decimal PriceAtPurchase { get; set; }
     }
 
@@ -110,7 +118,28 @@ namespace chillersWebsite.Models
         [Column("Order Date")]     // ◄— Put the EXACT SQL column name here
         public DateTime SaleDate { get; set; }
     }
+    [Table("tblStreams")]
+    public class Stream
+    {
+        [Key]
+        public int StreamNum { get; set; }
 
+        [Required]
+        [StringLength(150)]
+        public string StreamTitle { get; set; } = string.Empty;
+
+        [StringLength(500)]
+        public string? Description { get; set; }
+
+        [StringLength(255)]
+        public string? StreamUrl { get; set; }
+
+        public DateTime StreamDate { get; set; } = DateTime.Now;
+
+        public int ViewCount { get; set; }
+
+        public bool IsLive { get; set; }
+    }
 
 
 

@@ -28,13 +28,46 @@
                             <span asp-validation-for="Discription" class="text-danger"></span>
                         </div>
 
-                        <div class="mb-4">
-                            <label asp-for="InvestNum" class="form-label fw-semibold">Assigned Investor</label>
-                            <select asp-for="InvestNum" asp-items="ViewBag.Investors" class="form-select" required>
-                                <option value="" disabled selected>-- Select Investor --</option>
-                            </select>
-                            <span asp-validation-for="InvestNum" class="text-danger"></span>
-                        </div>
+                        @* Replaced the old Assigned Investor block with this *@
+                        @if (User.IsInRole("Investor"))
+                        {
+                            <input type="hidden" asp-for="InvestNum" />
+                        }
+                        else
+                        {
+                            <div class="mb-4">
+                                <label asp-for="InvestNum" class="form-label fw-semibold">Assigned Investor</label>
+                                <select asp-for="InvestNum" asp-items="ViewBag.Investors" class="form-select" required>
+                                    <option value="" disabled selected>-- Select Investor --</option>
+                                </select>
+                                <span asp-validation-for="InvestNum" class="text-danger"></span>
+                            </div>
+                        }
+                        else if (User.IsInRole("Investor"))
+{
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="fw-bold text-dark">Investor Dashboard</h1>
+                <p class="text-muted mb-0">Manage your rented stores and details.</p>
+            </div>
+            <span class="badge bg-success fs-6 px-3 py-2">Investor</span>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">My Stores</h5>
+                        <p class="card-text text-muted">View, edit, and manage the stores you have rented.</p>
+                        <a asp-controller="Store" asp-action="Index" class="btn btn-primary">Manage My Stores</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary fw-bold">

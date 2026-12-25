@@ -18,6 +18,7 @@ namespace chillersWebsite.DAL
         public DbSet<Product> tblProducts { get; set; }
         public DbSet<Order> tblOrders { get; set; }
         public DbSet<Item> tbltems { get; set; }
+        public DbSet<chillersWebsite.Models.Stream> tblStreams { get; set; }
 
         public DbSet<VwSuperAdminMasterSales> SuperAdminMasterSales { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
