@@ -102,13 +102,9 @@ namespace chillersWebsite.Controllers
                 ViewBag.TotalInvestors = _context.tblInvestors.Count();
                 ViewBag.TotalStores = _context.tblStore.Count();
                 ViewBag.TotalUsers = _context.tblChillers.Count();
-
-                // Placeholder until you add an IsActive column to tblChillers
                 ViewBag.ActiveUsers = ViewBag.TotalUsers;
+                ViewBag.TotalStreams = 0;
 
-                ViewBag.TotalStreams = 0; // Placeholder until YouTube/app integration
-
-                // Sums all orders for now (no OrderDate filter)
                 decimal totalOrdersAmount = _context.tblOrders
                     .Sum(o => (decimal?)o.TotalAmount) ?? 0m;
 

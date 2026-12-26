@@ -1,0 +1,81 @@
+﻿@model IEnumerable<chillersWebsite.Models.Order>
+
+@{
+    ViewData["Title"] = "Orders";
+    var itemCounts = ViewBag.ItemCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var chillerEmails = ViewBag.ChillerEmails as Dictionary<int, string> ?? new Dictionary<int, string>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Orders</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Create Order</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Order #</th>
+                <th>Customer (Chiller)</th>
+                <th>Items</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+                <th class="text-end" style="width: 190px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No orders yet. Click <strong>+ Create Order</strong> to add one.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var order in Model)
+                {
+                    var count = itemCounts.ContainsKey(order.OrderNum) ? itemCounts[order.OrderNum] : 0;
+                    var customer = chillerEmails.ContainsKey(order.ChillerNum)
+                        ? chillerEmails[order.ChillerNum]
+                        : $"Chiller #{order.ChillerNum}";
+
+                    var badgeClass = order.Status switch
+                    {
+                        "Completed" => "bg-success",
+                        "Processing" => "bg-info text-dark",
+                        "Cancelled" => "bg-danger",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+                        <td class="fw-semibold">#@order.OrderNum</td>
+                        <td>@customer</td>
+                        <td>@count</td>
+                        <td>R @order.TotalAmount.ToString("N2")</td>
+                        <td><span class="badge @badgeClass">@order.Status</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@order.OrderNum" class="btn btn-sm btn-outline-primary me-1">
+                                View / Items
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@order.OrderNum" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete Order #@order.OrderNum and all its items?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
