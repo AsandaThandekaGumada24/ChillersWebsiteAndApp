@@ -37,7 +37,8 @@ public partial class Program
 
         builder.Services.AddDbContext<ChillerDbContext>(options =>
         options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-       
+        builder.Services.AddScoped<IPasswordHasher<Chillers>, PasswordHasher<Chillers>>();
+
         builder.Services.AddAuthorization(options =>
         {
             // By default, all incoming requests will be authorized according to the default policy.
@@ -56,7 +57,10 @@ public partial class Program
             app.UseHsts();
         }
 
-        app.UseHttpsRedirection();
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseHttpsRedirection();
+        }
         app.UseRouting();
 
         app.UseAuthorization();

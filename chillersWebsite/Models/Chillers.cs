@@ -8,6 +8,8 @@ namespace chillersWebsite.Models
     {
         [System.ComponentModel.DataAnnotations.Key]
         public int ChillerNum { get; set; }
+        public string Firstname { get; set; }
+        public string Lastname { get; set; }
         public string Email { get; set; }
         public string Password { get; set; }
     }
@@ -142,7 +144,13 @@ namespace chillersWebsite.Models
     }
 
 
-
+    public class AuthRequest
+{
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string? Firstname { get; set; }
+    public string? Lastname { get; set; }
+}
 
 
 }
